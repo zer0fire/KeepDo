@@ -508,8 +508,12 @@ pnpm run deploy
 | `/api/github-backup/history` | GET | 分页查看当前账号备份文件的提交历史 |
 | `/api/github-backup/snapshot` | POST | 上传不超过 8 MB 的完整备份 |
 | `/api/github-backup/snapshot` | GET | 读取指定提交的完整备份，恢复沿用 `/api/backup` 的版本校验 |
+| `/api/companion/status` | GET | 登录后查询 AI 伙伴聊天是否启用，只返回 enabled |
+| `/api/companion/chat` | POST | 登录后发送角色 ID、文字与最近对话，返回 AI 文字回复 |
 
 ### 响应格式
+
+AI 伙伴聊天使用 `shared/companion-ai.ts` 校验 `{ cardId, message, history? }`，最多 1000 字符输入与 12 条成对 user/assistant 历史；禁止客户端注入 system 或模型字段。接口沿用 Web 同源和原生通道认证，频控复用 `auth_rate_limits`，每账号 10 次/分钟、100 次/UTC 日。服务端 `server/companion-prompt.ts` 组合基础约定与角色设定，`server/companion-ai.ts` 的 `requestCompanionReply` 是可替换的模型适配入口。不得自动向模型发送日记、行动数据或业务令牌。聊天仅保留当前页面内存，不进入账号备份，AI 不具备业务写入权限。详见 `docs/feature/companion-demo.md`。
 
 分享快照按最终公开图片地址计算 UTF-8 序列化大小，正文和图片索引合计不得超过 1.5 MB，避免大量中文正文超过 D1 单行上限。
 
@@ -742,6 +746,7 @@ CREATE TABLE rate_limits (
 
 - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账户 ID（部署时可选）
 - `GITHUB_BACKUP_SECRET`：至少 32 字符的随机密钥，用于 AES-GCM 加密每个账号的 GitHub 令牌；仅在需要持久保存授权时配置，未配置时支持页面临时授权。变更密钥后需重新连接仓库，不能写入源码或日志。
+- AI 伙伴互动可选配置：`AI_PROVIDER` 默认为 `openai`，需要 `AI_API_KEY`、`AI_BASE_URL`、`AI_MODEL`；设为 `ollama` 时密钥可省略，根地址自动补全 `/v1/chat/completions`。通常要求 HTTPS，本机或内网 Ollama 允许 HTTP。完全未配置时禁用，部分配置缺失时返回配置错误；状态检测不阻止用户发送重试。`AI_SYSTEM_PROMPT` 可选补充口吻。本地参考 `.dev.vars.example`，修改后重启 Worker；线上密钥使用 Wrangler secret，所有 AI 变量仅供 Worker 使用，禁止 `VITE_` 前缀。
 - 本地开发不需要额外配置
 
 ### 测试策略

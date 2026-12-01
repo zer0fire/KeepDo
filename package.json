@@ -48,6 +48,7 @@
     "html-to-image": "catalog:",
     "markdown-it": "catalog:",
     "pinia": "^4.1.0",
+    "sprite-pet": "^0.5.1",
     "vue": "^3.5.44",
     "zod": "catalog:"
   },

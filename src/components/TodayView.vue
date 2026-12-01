@@ -15,6 +15,8 @@ import { getGoalsForDate, getHabitsForDate } from '../../shared/calendar'
 import TodayHabits from './TodayHabits.vue'
 import TodayTodos from './TodayTodos.vue'
 import DailyMomentum from './DailyMomentum.vue'
+import CardRewardEntry from './rewards/CardRewardEntry.vue'
+import HomeCompanion from './rewards/HomeCompanion.vue'
 
 const store = useKeepDoStore()
 const journalIndex = useJournalStore()
@@ -103,6 +105,8 @@ const selectedGoals = computed(() => getGoalsForDate(store.goals, store.selected
       <button id="today-new-note" type="button" aria-haspopup="dialog" aria-controls="note-journal-dialog" class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-teal-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 motion-reduce:transition-none" @click="openNote"><NotebookPen class="h-4 w-4" />随手记</button>
     </section>
     <DailyMomentum :todos="store.todos" :habits="store.habits" :date="store.selectedDate" :today="getTodayString()" />
+    <CardRewardEntry />
+    <HomeCompanion />
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.25fr)]">
       <div class="min-w-0">
         <CalendarGoals stacked :goals="selectedGoals" :date="store.selectedDate" @edit-goal="$emit('edit-goal', $event)" @show-goals="store.activeTab = 'goals'" @check-in-goal="store.toggleGoalDay" @open-journal="openGoalJournal" />

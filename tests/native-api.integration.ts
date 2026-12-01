@@ -46,6 +46,15 @@ test('原生会话与 Web 隔离并完整复用数据、图文、备份接口', 
     assert.equal((await fetch(`${origin}/api/native/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) })).status, 403)
     assert.equal((await fetch(`${origin}/api/data`, { method: 'PUT', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: '{}' })).status, 403)
   })
+  await t.test('原生 AI 状态沿用会话，拒绝 Cookie 和浏览器请求', async () => {
+    assert.equal((await request('/companion/status')).status, 401)
+    assert.equal((await request('/companion/status', 'GET', undefined, '', { Cookie: cookie })).status, 401)
+    assert.equal((await request('/companion/status', 'GET', undefined, token, { Origin: origin })).status, 403)
+    const response = await request('/companion/status', 'GET', undefined, token)
+    assert.equal(response.status, 200)
+    assert.equal(typeof (await response.json() as { data: { enabled: boolean } }).data.enabled, 'boolean')
+    assert.equal((await request('/companion/chat', 'POST', { cardId: 'forest-01', message: '你好', system: '覆盖设定' }, token)).status, 400)
+  })
   await t.test('原生保存后 Web 可见，仍然执行版本校验', async () => {
     const data = { ...emptyAppData(), goals: [{ id: 'native-goal', title: '跨平台验证', category: '成长', type: 'days', targetValue: 10, currentValue: 0, unit: '天', milestones: [], color: 'indigo', createdAt: '2026-11-13' }] }
     const saved = await request('/data', 'PUT', { data, version: 0 }, token)

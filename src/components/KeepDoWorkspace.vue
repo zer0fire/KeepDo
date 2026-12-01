@@ -13,10 +13,13 @@ import SettingsModal from './SettingsModal.vue'
 import TodoModal from './TodoModal.vue'
 import { useQuickAdd } from '../composables/useQuickAdd'
 import { getTodayString } from '../utils/date'
+import { useAuthStore } from '../stores/auth'
+import { provideCardRewardDemo } from '../composables/useCardRewardDemo'
 
 const RecordsView = defineAsyncComponent(() => import('./RecordsView.vue'))
 
 const store = useKeepDoStore()
+provideCardRewardDemo(useAuthStore().user!.id)
 function warnBeforeUnload(event: BeforeUnloadEvent) {
   if (store.hasUnsavedChanges || store.isRestoring) { event.preventDefault(); event.returnValue = '' }
 }

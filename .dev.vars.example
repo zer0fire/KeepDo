@@ -1,0 +1,19 @@
+# 复制本文件为 .dev.vars 后填写。本机 .dev.vars 不提交到 Git。
+# 这些变量由 Cloudflare Worker 读取，禁止改成 VITE_ 前缀。
+# 留空时禁用 AI，不影响抽卡、拖动、摸摸和喂食。
+
+# Cloudflare Worker only. Never use a VITE_ prefix for these variables.
+# OpenAI-compatible HTTPS service:
+AI_PROVIDER="openai"
+AI_API_KEY=""
+AI_BASE_URL="https://your-provider.example/v1"
+AI_MODEL=""
+AI_SYSTEM_PROMPT=""
+
+# Local Ollama alternative (AI_API_KEY is optional):
+# AI_PROVIDER="ollama"
+# AI_BASE_URL="http://localhost:11434"
+# AI_MODEL="your-installed-model"
+
+# 可选：补充角色的说话风格；基础 system prompt 在 server/companion-prompt.ts。
+AI_SYSTEM_PROMPT="多用具体而温柔的回应。像一位一起努力的小伙伴，不要反复催促打卡。"
