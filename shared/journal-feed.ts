@@ -2,11 +2,11 @@ import { z } from 'zod'
 import type { JournalEntry, JournalPage } from './journal.ts'
 
 export const journalFeedFilterSchema = z.object({
-  type: z.enum(['all', 'goal', 'habit']).default('all'),
+  type: z.enum(['all', 'goal', 'habit', 'note']).default('all'),
   subjectId: z.string().max(200).default(''),
   from: z.union([z.literal(''), z.iso.date()]).default(''),
   to: z.union([z.literal(''), z.iso.date()]).default(''),
-}).refine(value => !value.subjectId || value.type !== 'all', '请先选择目标或习惯类型')
+}).refine(value => !value.subjectId || value.type === 'goal' || value.type === 'habit', '仅目标和习惯支持按主体筛选')
   .refine(value => !value.from || !value.to || value.from <= value.to, '开始日期不能晚于结束日期')
 
 export type JournalFeedFilter = z.infer<typeof journalFeedFilterSchema>
@@ -18,6 +18,18 @@ export function journalFeedQuery(filter: JournalFeedFilter, cursor?: string | nu
   if (filter.to) query.set('to', filter.to)
   if (cursor) query.set('cursor', cursor)
   return query.toString()
+}
+
+export function appendJournalEntries(current: readonly JournalEntry[], incoming: readonly JournalEntry[]): JournalEntry[] {
+  const entries = [...current]
+  const ids = new Set(current.map(entry => entry.id))
+  for (const entry of incoming) {
+    // 保留已展示记录；同时过滤分页交界处和新分页内部的重复 ID。
+    if (ids.has(entry.id)) continue
+    ids.add(entry.id)
+    entries.push(entry)
+  }
+  return entries
 }
 
 export async function collectJournalPages(
